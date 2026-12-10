@@ -55,8 +55,9 @@ class Settings:
     auth_required: bool = os.getenv("AUTH_REQUIRED", "false").lower() in {"1", "true", "yes"}
     # Server CAS milik UI
     sso_cas_url: str = os.getenv("SSO_CAS_URL", "https://sso.ui.ac.id/cas2").rstrip("/")
-    # Peran yang boleh login, dipisah koma. "mahasiswa" saja = khusus mahasiswa.
-    sso_allowed_roles: list[str] = field(default_factory=lambda: _list_from_env("SSO_ALLOWED_ROLES", "mahasiswa"))
+    # Peran yang boleh login, dipisah koma.
+    # "*" = semua akun UI yang valid, "mahasiswa" = khusus mahasiswa, "mahasiswa,staff" = keduanya.
+    sso_allowed_roles: list[str] = field(default_factory=lambda: _list_from_env("SSO_ALLOWED_ROLES", "*"))
     # URL publik backend ini (dipakai sebagai "service" CAS). Kosong = otomatis dari request.
     public_api_url: str | None = (os.getenv("PUBLIC_API_URL") or "").rstrip("/") or None
     # URL frontend tujuan setelah login berhasil

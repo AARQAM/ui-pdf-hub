@@ -20,19 +20,13 @@ export function Hero() {
       <div className="mx-auto max-w-4xl px-5 pb-20 pt-20 text-center sm:pt-28">
         <span className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1.5 text-xs font-medium text-muted">
           <span className="h-1.5 w-1.5 rounded-full bg-accent-strong" />
-          {totalFeatures} alat PDF, gratis untuk mahasiswa UI
+          {totalFeatures} alat PDF, gratis untuk civitas akademika UI
         </span>
 
         <h1 className="mt-6 text-balance text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-6xl">
           Semua kebutuhan PDF,{" "}
-          <span
-            style={{
-              background:
-                "linear-gradient(transparent 62%, var(--accent) 62%, var(--accent) 92%, transparent 92%)",
-              WebkitBoxDecorationBreak: "clone",
-              boxDecorationBreak: "clone",
-            }}
-          >
+          {/* Garis bawah tipis di bawah teks (tidak menutupi huruf) */}
+          <span className="underline decoration-accent decoration-[0.08em] underline-offset-[0.14em] [text-decoration-skip-ink:auto]">
             beres dalam hitungan detik
           </span>
           .

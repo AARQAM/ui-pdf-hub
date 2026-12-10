@@ -7,7 +7,7 @@ export function Footer() {
         <div>
           <Logo />
           <p className="mt-3 max-w-sm text-sm text-muted">
-            Kumpulan alat PDF gratis untuk mahasiswa Universitas Indonesia, tanpa menyimpan file user.
+            Kumpulan alat PDF gratis untuk civitas akademika Universitas Indonesia, tanpa menyimpan file user.
           </p>
         </div>
         <p className="text-sm text-muted">© {new Date().getFullYear()} UI PDF Hub</p>

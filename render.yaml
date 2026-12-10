@@ -25,7 +25,7 @@ services:
       - key: AUTH_REQUIRED
         value: "true"
       - key: SSO_ALLOWED_ROLES
-        value: mahasiswa
+        value: "*"
       - key: FRONTEND_URL
         value: https://ui-pdf-hub.vercel.app
       - key: PUBLIC_API_URL

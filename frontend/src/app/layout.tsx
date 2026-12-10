@@ -11,7 +11,7 @@ const jakarta = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   title: "UI PDF Hub — Semua alat PDF dalam satu tempat",
   description:
-    "Gabung, pisah, kompres, OCR, sensor, dan konversi PDF dengan mudah. Dibuat untuk mahasiswa.",
+    "Gabung, pisah, kompres, OCR, sensor, dan konversi PDF dengan mudah. Dibuat untuk civitas akademika UI.",
 };
 
 // Terapkan tema tersimpan sebelum render pertama supaya tidak berkedip

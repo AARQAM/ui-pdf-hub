@@ -108,9 +108,13 @@ async def validate_ticket(ticket: str, service_url: str) -> SSOUser:
         raise PDFHubError("Server SSO UI sedang bermasalah. Coba lagi nanti.", status_code=502)
 
     user = parse_cas_response(res.text)
-    if user.role not in settings.sso_allowed_roles:
+    if not user.username:
+        raise PDFHubError("Akun SSO UI tidak valid.", status_code=401)
+    # "*" = semua akun UI yang valid boleh masuk (mahasiswa, dosen, staf).
+    allowed = settings.sso_allowed_roles
+    if "*" not in allowed and user.role not in allowed:
         raise PDFHubError(
-            f"Maaf, UI PDF Hub hanya untuk mahasiswa UI. Akunmu terdaftar sebagai '{user.role or 'tidak diketahui'}'.",
+            f"Maaf, akun dengan peran '{user.role or 'tidak diketahui'}' tidak diizinkan memakai UI PDF Hub.",
             status_code=403,
         )
     return user

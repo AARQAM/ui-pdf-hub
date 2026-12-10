@@ -1,4 +1,4 @@
-# Login SSO UI (khusus mahasiswa)
+# Login SSO UI (semua pemilik akun UI)
 
 ## Kenapa tidak memakai salah satu dari empat repo itu langsung?
 
@@ -26,7 +26,7 @@ sequenceDiagram
     S->>A: Redirect GET /api/auth/callback?ticket=ST-...
     A->>S: GET /cas2/serviceValidate?ticket=...&service=... (server ke server)
     S->>A: XML: username, nama, npm, peran_user, kd_org
-    A->>A: Cek peran_user == mahasiswa, buat JWT
+    A->>A: Cek akun valid (dan peran, kalau dibatasi), buat JWT
     A->>F: Redirect ke /auth/callback#token=...&next=/alat/merge
     F->>F: Simpan token, buka /alat/merge
     F->>A: POST /api/merge + header Authorization: Bearer <token>
@@ -35,7 +35,7 @@ sequenceDiagram
 Poin penting untuk video:
 - **Password tidak pernah lewat server kita.** User mengetik password di halaman resmi SSO UI.
 - **Ticket hanya sekali pakai** dan ditukar langsung antar server, jadi tidak bisa dipalsukan dari browser.
-- **Hanya mahasiswa**: backend menolak akun dengan `peran_user` selain `mahasiswa` (bisa diubah lewat `SSO_ALLOWED_ROLES`).
+- **Semua akun UI yang valid** boleh masuk (mahasiswa, dosen, staf). Kalau suatu saat ingin khusus mahasiswa, cukup ubah env `SSO_ALLOWED_ROLES=mahasiswa` tanpa mengubah kode.
 - **JWT**: token bertanda tangan digital yang berlaku 12 jam. Backend cukup memeriksa tanda tangannya, tanpa database session.
 - **Keamanan**: XML dibaca dengan `defusedxml`, parameter `next` dicek supaya tidak bisa dipakai untuk *open redirect*, dan token dikirim lewat `#fragment` supaya tidak tercatat di log server.
 
@@ -59,7 +59,7 @@ Kalau `AUTH_REQUIRED=true`, semua endpoint alat (`/api/merge`, `/api/compress`, 
 | `FRONTEND_URL` | `http://localhost:3000` | `https://ui-pdf-hub.vercel.app` |
 | `PUBLIC_API_URL` | `http://localhost:8000` | `https://<nama-service>.onrender.com` |
 | `JWT_SECRET` | teks acak | dibuat otomatis oleh `render.yaml` (`generateValue`) |
-| `SSO_ALLOWED_ROLES` | `mahasiswa` | `mahasiswa` |
+| `SSO_ALLOWED_ROLES` | `*` (semua akun UI) | `*` |
 
 Buat teks acak untuk `JWT_SECRET`:
 ```powershell
@@ -81,4 +81,4 @@ python -c "import secrets; print(secrets.token_urlsafe(32))"
 Server pengembang (tempat kode ini ditulis) tidak bisa mengakses `sso.ui.ac.id`, jadi alur ini diuji dengan **server CAS tiruan** yang meniru format balasan SSO UI. Test otomatis ada di `tests/test_auth.py`. Uji coba dengan SSO UI asli harus kamu lakukan sendiri:
 
 - Kalau SSO UI menolak dengan pesan semacam "service tidak terdaftar" atau "unauthorized service", berarti aplikasi harus didaftarkan dulu ke DSTI UI. Sementara itu, set `AUTH_REQUIRED=false` supaya website tetap bisa dipakai.
-- Kalau login berhasil tapi muncul "hanya untuk mahasiswa" padahal kamu mahasiswa, kirim pesan error-nya. Bisa jadi nama nilai `peran_user` sudah berubah.
+- Kalau login berhasil tapi muncul "tidak diizinkan", pastikan env `SSO_ALLOWED_ROLES` di Render bernilai `*`.

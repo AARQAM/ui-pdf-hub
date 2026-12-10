@@ -107,11 +107,22 @@ def test_callback_success_gives_token(client, fake_cas):
     assert me.json()["npm"] == "2306123456"
 
 
-def test_callback_rejects_staff(client, fake_cas):
+def test_callback_allows_any_ui_account_by_default(client, fake_cas):
     fake_cas["xml"] = STAFF_XML
     r = client.get("/api/auth/callback", params={"ticket": "ST-2"}, follow_redirects=False)
-    assert "token" not in fragment(r)
-    assert "hanya untuk mahasiswa" in fragment(r)["error"]
+    assert "token" in fragment(r)
+
+
+def test_callback_can_restrict_roles(client, fake_cas):
+    old = settings.sso_allowed_roles
+    set_setting("sso_allowed_roles", ["mahasiswa"])
+    try:
+        fake_cas["xml"] = STAFF_XML
+        r = client.get("/api/auth/callback", params={"ticket": "ST-2"}, follow_redirects=False)
+        assert "token" not in fragment(r)
+        assert "tidak diizinkan" in fragment(r)["error"]
+    finally:
+        set_setting("sso_allowed_roles", old)
 
 
 def test_callback_invalid_ticket(client, fake_cas):

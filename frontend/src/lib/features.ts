@@ -24,8 +24,6 @@ export type Feature = {
   name: string;
   description: string;
   icon: FeatureIcon;
-  /** Fitur "kalau masih ada waktu" di spesifikasi */
-  extra?: boolean;
 };
 
 export type Category = {
@@ -53,8 +51,8 @@ export const categories: Category[] = [
     features: [
       { id: "compress", name: "Kompres PDF", description: "Perkecil ukuran file dengan tiga tingkat kompresi.", icon: "compress" },
       { id: "ocr", name: "OCR PDF", description: "Ubah PDF hasil scan menjadi teks yang bisa dicari.", icon: "ocr" },
-      { id: "pdfa", name: "PDF ke PDF/A", description: "Format arsip jangka panjang.", icon: "pdfa", extra: true },
-      { id: "repair", name: "Perbaiki PDF", description: "Coba pulihkan PDF yang rusak.", icon: "repair", extra: true },
+      { id: "pdfa", name: "PDF ke PDF/A", description: "Format arsip jangka panjang.", icon: "pdfa" },
+      { id: "repair", name: "Perbaiki PDF", description: "Coba pulihkan PDF yang rusak.", icon: "repair" },
     ],
   },
   {
@@ -73,7 +71,7 @@ export const categories: Category[] = [
       { id: "page-numbers", name: "Nomor Halaman", description: "Tambah nomor halaman dengan format sendiri.", icon: "page-numbers" },
       { id: "watermark", name: "Watermark", description: "Tempel teks atau logo di setiap halaman.", icon: "watermark" },
       { id: "redact", name: "Sensor PDF", description: "Hapus teks sensitif secara permanen.", icon: "redact" },
-      { id: "sign", name: "Tanda Tangan", description: "Tempel gambar tanda tangan ke dokumen.", icon: "sign", extra: true },
+      { id: "sign", name: "Tanda Tangan", description: "Tempel gambar tanda tangan ke dokumen.", icon: "sign" },
     ],
   },
   {
@@ -88,7 +86,7 @@ export const categories: Category[] = [
     id: "bandingkan",
     name: "Bandingkan",
     features: [
-      { id: "compare", name: "Bandingkan PDF", description: "Lihat perbedaan teks antara dua versi.", icon: "compare", extra: true },
+      { id: "compare", name: "Bandingkan PDF", description: "Lihat perbedaan teks antara dua versi.", icon: "compare" },
     ],
   },
 ];

@@ -20,7 +20,7 @@ const benefits = [
     text: "File hanya diproses untuk menghasilkan hasil unduhan, tidak disimpan oleh layanan.",
   },
   {
-    title: "Gratis untuk mahasiswa UI",
+    title: "Gratis untuk civitas UI",
     text: "Dibuat khusus untuk kebutuhan tugas kuliah, dari tugas harian sampai skripsi.",
   },
 ];

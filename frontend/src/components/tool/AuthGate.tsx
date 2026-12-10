@@ -3,7 +3,7 @@
 import { loginWithSSO } from "@/lib/auth";
 import { useAuth } from "@/lib/useAuth";
 
-/** Tampilkan isi halaman alat hanya untuk mahasiswa yang sudah login (kalau backend mewajibkan). */
+/** Tampilkan isi halaman alat hanya untuk pemilik akun UI yang sudah login (kalau backend mewajibkan). */
 export function AuthGate({ children }: { children: React.ReactNode }) {
   const { loading, user, required } = useAuth();
 
@@ -20,9 +20,9 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
             <path d="M8 11V7a4 4 0 0 1 8 0v4" />
           </svg>
         </span>
-        <h2 className="mt-5 text-xl font-bold">Khusus mahasiswa UI</h2>
+        <h2 className="mt-5 text-xl font-bold">Masuk untuk melanjutkan</h2>
         <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">
-          Masuk dengan akun SSO UI untuk memakai alat ini. Password kamu dimasukkan langsung di halaman resmi SSO UI,
+          Alat ini bisa dipakai oleh siapa saja yang punya akun SSO UI. Password kamu dimasukkan langsung di halaman resmi SSO UI,
           bukan di website ini.
         </p>
         <button

@@ -51,7 +51,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title=settings.app_name,
     version=settings.version,
-    description="Backend UI PDF Hub: alat PDF untuk mahasiswa UI.",
+    description="Backend UI PDF Hub: alat PDF untuk civitas akademika UI.",
     lifespan=lifespan,
 )
 

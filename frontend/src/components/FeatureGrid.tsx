@@ -32,11 +32,6 @@ export function FeatureGrid() {
                     <span className="min-w-0">
                       <span className="flex items-center gap-2">
                         <span className="font-semibold">{f.name}</span>
-                        {f.extra && (
-                          <span className="rounded-full border border-border px-2 py-0.5 text-[10px] font-medium text-muted">
-                            Tambahan
-                          </span>
-                        )}
                       </span>
                       <span className="mt-1 block text-sm leading-relaxed text-muted">
                         {f.description}
