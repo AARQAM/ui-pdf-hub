@@ -60,9 +60,14 @@ Setelah membaca gambaran singkat aplikasi, 11 dari 12 responden tertarik memakai
 
 ## 🎬 Video demo
 
+<p align="center">
+  <a href="https://youtu.be/LjvQgwg43ag"><img src="https://img.youtube.com/vi/LjvQgwg43ag/hqdefault.jpg" alt="Tonton video demo UI PDF Hub di YouTube" width="80%"></a>
+  <br><sub>Klik gambar untuk menonton video demo (sekitar 13 menit)</sub>
+</p>
+
 | | Tautan |
 |---|---|
-| Video presentasi (YouTube) | _segera ditambahkan_ <!-- TODO: ganti dengan link YouTube --> |
+| Video presentasi (YouTube) | https://youtu.be/LjvQgwg43ag |
 | Website | https://ui-pdf-hub.vercel.app |
 | Dokumentasi API interaktif | https://ui-pdf-hub-api.onrender.com/docs |
 
@@ -303,6 +308,7 @@ Fakultas Ilmu Komputer, Universitas Indonesia.
 
 ## 🙏 Atribusi
 
+- Ide dan alur penggunaan UI PDF Hub terinspirasi dari [iLovePDF](https://www.ilovepdf.com/) dan [PDF IPB](https://pdf.ipb.ac.id/), yang menjadi referensi kami dalam merancang daftar alat dan pengalaman pengguna. UI PDF Hub tidak memakai kode, logo, atau aset dari kedua situs tersebut.
 - Daftar kode fakultas UI diambil dari [ristekoss/SSO](https://github.com/ristekoss/SSO) (lisensi MIT).
 - PDF diolah dengan [PyMuPDF](https://github.com/pymupdf/PyMuPDF), [pikepdf](https://github.com/pikepdf/pikepdf), [OCRmyPDF](https://github.com/ocrmypdf/OCRmyPDF), dan [pdf.js](https://github.com/mozilla/pdf.js).
 
