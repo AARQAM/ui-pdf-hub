@@ -23,7 +23,7 @@ export function FeatureGrid() {
                 {cat.features.map((f) => (
                   <a
                     key={f.id}
-                    href={`#${f.id}`}
+                    href={`/alat/${f.id}`}
                     className="group relative flex gap-4 rounded-2xl border border-border bg-surface p-5 transition hover:-translate-y-0.5 hover:border-accent-strong hover:shadow-[0_8px_24px_-12px_rgba(0,0,0,0.25)]"
                   >
                     <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-accent-soft text-fg transition group-hover:bg-accent group-hover:text-on-accent">
