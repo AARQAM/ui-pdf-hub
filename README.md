@@ -43,15 +43,18 @@ Proyek kelompok mata kuliah **Dasar-Dasar Pemrograman**, Fakultas Ilmu Komputer 
 
 ## 🎯 Latar belakang
 
-Civitas UI hampir setiap minggu berurusan dengan file PDF: mengumpulkan tugas, menyusun berkas skripsi, mendaftar beasiswa atau magang, sampai membuat surat organisasi. Alat PDF online yang populer punya tiga kendala:
+Kami menyurvei 12 mahasiswa UI dari 5 fakultas dan mewawancarai 2 mahasiswa Fasilkom pada Desember 2026. Hasilnya:
 
-1. **Dibatasi.** Ada batas jumlah proses atau ukuran file per hari, dan fitur penting sering berbayar atau meninggalkan watermark.
-2. **Privasi tidak jelas.** Dokumen yang diunggah sering berisi data pribadi seperti KTM, transkrip, KK, atau NPM, lalu masuk ke server pihak luar.
-3. **Tidak dibuat untuk kebutuhan kampus.** Misalnya OCR bahasa Indonesia, sensor data pribadi secara permanen, dan PDF/A untuk arsip tugas akhir.
+- **Semua responden (12 dari 12)** mengolah PDF minimal beberapa kali seminggu, semuanya memakai situs PDF online seperti iLovePDF, dan semuanya pernah mengalami minimal satu kendala.
+- **Privasi adalah kendala terbanyak.** 7 dari 12 khawatir dokumen pribadi seperti KTM, transkrip, atau KK diunggah ke server luar, dan 8 dari 12 sering ragu mengunggah dokumen pribadi (skor 4 atau 5 dari 5).
+- **Alat gratis penuh batasan.** 5 dari 12 terhalang fitur berbayar atau watermark, 4 dari 12 dibatasi jumlah proses per hari, dan 4 dari 12 terganggu iklan.
+- **Solusi tambal sulam.** Narasumber kami memecah pekerjaan ke beberapa aplikasi karena batas ukuran file, atau memakai Google Drive karena lebih dipercaya lalu harus membersihkan file secara manual.
 
-<!-- TODO: tambahkan 2 sampai 3 angka hasil survei dan 1 kutipan wawancara di sini, contoh:
-> Dari survei terhadap N civitas UI, X% mengolah PDF minimal beberapa kali seminggu dan Y% pernah ragu mengunggah dokumen pribadi ke situs PDF online.
--->
+<p align="center"><img src="docs/assets/survei-kendala.png" alt="Grafik kendala yang pernah dialami responden survei" width="85%"></p>
+
+> "Gua pernah ragu buat nge-upload KTM, KTP sama KK ke situs PDF... gua takut diserang hacker atau apa gitu." (Farrel, Fasilkom)
+
+Setelah membaca gambaran singkat aplikasi, 11 dari 12 responden tertarik memakai UI PDF Hub (skor 4 atau 5). Survei ini masih awal: respondennya 12 mahasiswa S1 dan Vokasi, setengahnya dari Fasilkom.
 
 **Solusinya:** satu website khusus civitas UI yang gratis, tanpa iklan, memakai login SSO UI, dan tidak menyimpan file pengguna.
 
