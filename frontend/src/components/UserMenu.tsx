@@ -18,9 +18,9 @@ export function UserMenu() {
             leaveGuest();
             loginWithSSO();
           }}
-          className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition hover:bg-accent-strong"
+          className="whitespace-nowrap rounded-lg bg-accent px-3 py-2 text-sm font-semibold text-on-accent transition hover:bg-accent-strong sm:px-4"
         >
-          Masuk SSO UI
+          Masuk<span className="hidden min-[380px]:inline"> SSO UI</span>
         </button>
       </div>
     );
@@ -31,9 +31,9 @@ export function UserMenu() {
       <button
         type="button"
         onClick={() => loginWithSSO()}
-        className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition hover:bg-accent-strong"
+        className="whitespace-nowrap rounded-lg bg-accent px-3 py-2 text-sm font-semibold text-on-accent transition hover:bg-accent-strong sm:px-4"
       >
-        Masuk SSO UI
+        Masuk<span className="hidden min-[380px]:inline"> SSO UI</span>
       </button>
     );
   }

@@ -2,26 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import { formatBytes } from "@/lib/api";
+import { canvasPixelRatio, maxPreviewPages } from "@/lib/device";
+import { openPdf } from "@/lib/pdfjs";
 
 // Preview hasil SEBELUM diunduh. Semua digambar di browser user,
 // jadi tidak menambah beban server.
 
-const MAX_PAGES = 8; // batasi supaya ringan di HP
-const THUMB_WIDTH = 360; // lebar render (px) sebelum diperkecil lewat CSS
-
-type PdfJs = typeof import("pdfjs-dist");
-let pdfjsPromise: Promise<PdfJs> | null = null;
-
-/** Muat pdf.js hanya saat dibutuhkan (lazy load), supaya halaman awal tetap cepat. */
-function loadPdfJs(): Promise<PdfJs> {
-  if (!pdfjsPromise) {
-    pdfjsPromise = import("pdfjs-dist").then((pdfjs) => {
-      pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();
-      return pdfjs;
-    });
-  }
-  return pdfjsPromise;
-}
+// Lebar thumbnail di layar (px CSS). Kanvas digambar sedikit lebih tajam di layar
+// retina, tapi tetap 1x di perangkat RAM rendah (lihat lib/device.ts).
+const THUMB_CSS_WIDTH = 280;
 
 export function ResultPreview({ blob, filename }: { blob: Blob; filename: string }) {
   const name = filename.toLowerCase();
@@ -33,33 +22,31 @@ export function ResultPreview({ blob, filename }: { blob: Blob; filename: string
 
 // ---------- PDF ----------
 
-function PdfPreview({ blob, maxPages = MAX_PAGES, compact = false }: { blob: Blob; maxPages?: number; compact?: boolean }) {
+function PdfPreview({ blob, maxPages, compact = false }: { blob: Blob; maxPages?: number; compact?: boolean }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [info, setInfo] = useState<{ total: number; shown: number } | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    let doc: import("pdfjs-dist").PDFDocumentProxy | null = null;
-    let task: { destroy: () => Promise<void> } | null = null;
+    let task: Awaited<ReturnType<typeof openPdf>> | null = null;
     const container = containerRef.current;
 
     (async () => {
       try {
-        const pdfjs = await loadPdfJs();
-        const data = new Uint8Array(await blob.arrayBuffer());
-        const loading = pdfjs.getDocument({ data });
-        task = loading;
-        doc = await loading.promise;
-        const shown = Math.min(doc.numPages, maxPages);
+        task = await openPdf(blob);
+        const doc = await task.promise;
+        const shown = Math.min(doc.numPages, maxPages ?? maxPreviewPages());
         if (cancelled || !container) return;
         container.replaceChildren();
         setInfo({ total: doc.numPages, shown });
+        const renderWidth = Math.round(THUMB_CSS_WIDTH * canvasPixelRatio());
 
+        // Halaman digambar satu per satu (bukan sekaligus) supaya pemakaian memori tetap kecil.
         for (let i = 1; i <= shown; i++) {
           const page = await doc.getPage(i);
           const base = page.getViewport({ scale: 1 });
-          const viewport = page.getViewport({ scale: THUMB_WIDTH / base.width });
+          const viewport = page.getViewport({ scale: renderWidth / base.width });
           const canvas = document.createElement("canvas");
           canvas.width = Math.floor(viewport.width);
           canvas.height = Math.floor(viewport.height);
@@ -77,7 +64,11 @@ function PdfPreview({ blob, maxPages = MAX_PAGES, compact = false }: { blob: Blo
           if (cancelled) return;
           container.appendChild(figure);
           await page.render({ canvas, viewport }).promise;
+          page.cleanup();
         }
+        // Gambar sudah ada di kanvas, data PDF di memori tidak diperlukan lagi.
+        void task.destroy();
+        task = null;
       } catch (e) {
         if (cancelled) return;
         const name = (e as { name?: string }).name;
@@ -122,7 +113,7 @@ function ImagePreview({ blob }: { blob: Blob }) {
   }, [blob]);
   if (!url) return null;
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={url} alt="Preview hasil" className="mx-auto max-h-[480px] w-auto rounded-lg border border-border" />;
+  return <img src={url} alt="Preview hasil" decoding="async" className="mx-auto max-h-[480px] w-auto rounded-lg border border-border" />;
 }
 
 // ---------- ZIP (hasil Pisah PDF / PDF ke JPG) ----------
@@ -142,7 +133,7 @@ function ZipPreview({ blob }: { blob: Blob }) {
         const zip = await JSZip.loadAsync(blob);
         const files = Object.values(zip.files).filter((f) => !f.dir);
         const list: ZipItem[] = [];
-        for (const f of files.slice(0, MAX_PAGES)) {
+        for (const f of files.slice(0, maxPreviewPages())) {
           const data = await f.async("blob");
           const type = f.name.toLowerCase().endsWith(".pdf") ? "application/pdf" : "image/jpeg";
           list.push({ name: f.name, size: data.size, blob: new Blob([data], { type }) });
@@ -190,15 +181,45 @@ function ZipPreview({ blob }: { blob: Blob }) {
   );
 }
 
+/**
+ * Thumbnail gambar dari ZIP. Gambar hasil PDF ke JPG bisa besar
+ * (1240x1754 px = sekitar 9 MB di memori), jadi diperkecil dulu ke kanvas
+ * kecil lalu gambar aslinya dilepas. Ini yang membuat preview tetap ringan di HP.
+ */
 function ZipImage({ blob }: { blob: Blob }) {
-  const [url, setUrl] = useState<string | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [fallbackUrl, setFallbackUrl] = useState<string | null>(null);
+
   useEffect(() => {
-    const u = URL.createObjectURL(blob);
-    setUrl(u);
-    return () => URL.revokeObjectURL(u);
+    let cancelled = false;
+    let url: string | null = null;
+    (async () => {
+      const width = Math.round(THUMB_CSS_WIDTH * canvasPixelRatio());
+      try {
+        const bitmap = await createImageBitmap(blob, { resizeWidth: width, resizeQuality: "medium" });
+        const canvas = canvasRef.current;
+        if (cancelled || !canvas) return bitmap.close();
+        canvas.width = bitmap.width;
+        canvas.height = bitmap.height;
+        canvas.getContext("2d")?.drawImage(bitmap, 0, 0);
+        bitmap.close();
+      } catch {
+        // Browser lama tanpa createImageBitmap: pakai <img> biasa.
+        url = URL.createObjectURL(blob);
+        if (!cancelled) setFallbackUrl(url);
+      }
+    })();
+    return () => {
+      cancelled = true;
+      if (url) URL.revokeObjectURL(url);
+    };
   }, [blob]);
-  // eslint-disable-next-line @next/next/no-img-element
-  return url ? <img src={url} alt="" className="block h-auto w-full" /> : null;
+
+  if (fallbackUrl) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={fallbackUrl} alt="" loading="lazy" decoding="async" className="block h-auto w-full" />;
+  }
+  return <canvas ref={canvasRef} className="block h-auto w-full" />;
 }
 
 function PreviewNote({ children }: { children: React.ReactNode }) {

@@ -21,6 +21,9 @@ export type Field =
   | (Base & { type: "color"; default: string })
   | (Base & { type: "file"; accept: string; required?: boolean });
 
+/** Jenis preview langsung (lihat components/tool/LivePreview.tsx) */
+export type LiveKind = "watermark" | "page-numbers" | "sign" | "crop";
+
 export type FileSlot = { name: string; label: string };
 
 export type Tool = {
@@ -39,6 +42,8 @@ export type Tool = {
   result: "file" | "compare";
   /** Proses berat yang bisa lama (OCR, Office) */
   slow?: boolean;
+  /** Tampilkan preview langsung halaman PDF sebelum diproses */
+  livePreview?: LiveKind;
 };
 
 const PDF = { accept: ".pdf,application/pdf", acceptLabel: "PDF" };
@@ -102,7 +107,7 @@ export const tools: Record<string, Tool> = {
     actionLabel: "Putar PDF", result: "file",
   },
   crop: {
-    id: "crop", endpoint: "/api/crop", ...PDF, fileField: "file",
+    id: "crop", endpoint: "/api/crop", ...PDF, fileField: "file", livePreview: "crop",
     fields: [
       { type: "percent", name: "x", label: "Mulai dari kiri", default: 5, max: 99 },
       { type: "percent", name: "y", label: "Mulai dari atas", default: 5, max: 99 },
@@ -207,7 +212,7 @@ export const tools: Record<string, Tool> = {
     fields: [], actionLabel: "Ubah ke PDF", result: "file",
   },
   "page-numbers": {
-    id: "page-numbers", endpoint: "/api/page-numbers", ...PDF, fileField: "file",
+    id: "page-numbers", endpoint: "/api/page-numbers", ...PDF, fileField: "file", livePreview: "page-numbers",
     fields: [
       {
         type: "select", name: "position", label: "Posisi", default: "bottom-center",
@@ -228,7 +233,7 @@ export const tools: Record<string, Tool> = {
     actionLabel: "Tambah Nomor Halaman", result: "file",
   },
   watermark: {
-    id: "watermark", endpoint: "/api/watermark", ...PDF, fileField: "file",
+    id: "watermark", endpoint: "/api/watermark", ...PDF, fileField: "file", livePreview: "watermark",
     fields: [
       {
         type: "select", name: "_mode", label: "Jenis watermark", default: "text",
@@ -261,7 +266,7 @@ export const tools: Record<string, Tool> = {
     actionLabel: "Sensor PDF", result: "file",
   },
   sign: {
-    id: "sign", endpoint: "/api/sign", ...PDF, fileField: "file",
+    id: "sign", endpoint: "/api/sign", ...PDF, fileField: "file", livePreview: "sign",
     fields: [
       { type: "file", name: "signature", label: "Gambar tanda tangan", accept: IMAGES.accept, required: true, help: "PNG transparan paling bagus. Foto tanda tangan di kertas putih juga bisa." },
       { type: "number", name: "page", label: "Halaman", min: 1, max: 9999, default: 1 },

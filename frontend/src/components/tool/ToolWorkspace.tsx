@@ -5,6 +5,7 @@ import { ApiError, callTool, downloadBlob, formatBytes, type FileResult, type Fo
 import type { Tool } from "@/lib/tools";
 import { CompareResult, type CompareData } from "./CompareResult";
 import { Dropzone } from "./Dropzone";
+import { LivePreview } from "./LivePreview";
 import { ResultPreview } from "./ResultPreview";
 import { initialValues, isVisible, OptionFields, type Values } from "./OptionFields";
 
@@ -237,6 +238,14 @@ export function ToolWorkspace({ tool }: { tool: Tool }) {
                   </li>
                 ))}
               </ul>
+            )}
+            {tool.livePreview && files[0] && (
+              <LivePreview
+                kind={tool.livePreview}
+                file={files[0]}
+                values={values}
+                onPatch={(patch) => setValues((v) => ({ ...v, ...patch }))}
+              />
             )}
           </>
         )}

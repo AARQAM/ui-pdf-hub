@@ -67,3 +67,17 @@ body {
   outline: 2px solid var(--accent-strong);
   outline-offset: 2px;
 }
+
+/* Hormati pengaturan "kurangi animasi" di HP/laptop user. Juga meringankan perangkat lemah. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

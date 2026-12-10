@@ -82,10 +82,11 @@ def add_text_watermark(
         center = pymupdf.Point(page.rect.width / 2, page.rect.height / 2)
         text_width = font.text_length(text, fontsize=font_size)
         # Tulis teks di tengah halaman, lalu putar terhadap titik tengah.
+        # Sudut positif = naik dari kiri-bawah ke kanan-atas (seperti watermark pada umumnya).
         start = pymupdf.Point(center.x - text_width / 2, center.y + font_size / 3)
         writer = pymupdf.TextWriter(page.rect)
         writer.append(start, text, font=font, fontsize=font_size)
-        writer.write_text(page, color=rgb, opacity=opacity, morph=(center, pymupdf.Matrix(-angle)))
+        writer.write_text(page, color=rgb, opacity=opacity, morph=(center, pymupdf.Matrix(angle)))
     return save_fitz(doc, out)
 
 

@@ -5,3 +5,6 @@ next-env.d.ts
 .env*.local
 .vercel
 *.tsbuildinfo
+
+# disalin otomatis dari node_modules oleh scripts/copy-pdfjs-assets.mjs
+/public/pdfjs
