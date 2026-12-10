@@ -66,6 +66,8 @@ class Settings:
     jwt_secret: str = os.getenv("JWT_SECRET") or secrets.token_urlsafe(32)
     jwt_secret_from_env: bool = bool(os.getenv("JWT_SECRET"))
     token_hours: int = int(os.getenv("TOKEN_HOURS", "12"))
+    # Batas proses per jam untuk TAMU (belum login) per alamat IP. 0 = tanpa batas.
+    guest_rate_limit: int = int(os.getenv("GUEST_RATE_LIMIT", "30"))
 
     @property
     def max_upload_bytes(self) -> int:

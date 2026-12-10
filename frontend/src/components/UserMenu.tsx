@@ -1,12 +1,30 @@
 "use client";
 
-import { loginWithSSO, logout } from "@/lib/auth";
+import { leaveGuest, loginWithSSO, logout } from "@/lib/auth";
 import { useAuth } from "@/lib/useAuth";
 
 export function UserMenu() {
-  const { loading, user } = useAuth();
+  const { loading, user, guest } = useAuth();
 
   if (loading) return <span className="h-9 w-24 animate-pulse rounded-lg bg-surface-2" aria-hidden="true" />;
+
+  if (!user && guest) {
+    return (
+      <div className="flex items-center gap-2">
+        <span className="hidden rounded-full border border-border px-3 py-1 text-xs font-medium text-muted sm:inline">Tamu</span>
+        <button
+          type="button"
+          onClick={() => {
+            leaveGuest();
+            loginWithSSO();
+          }}
+          className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition hover:bg-accent-strong"
+        >
+          Masuk SSO UI
+        </button>
+      </div>
+    );
+  }
 
   if (!user) {
     return (

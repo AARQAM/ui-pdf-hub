@@ -4,6 +4,7 @@
 import { API_URL } from "./config";
 
 const TOKEN_KEY = "uipdfhub_token";
+const GUEST_KEY = "uipdfhub_guest";
 const EVENT = "uipdfhub-auth";
 
 export type User = {
@@ -26,12 +27,35 @@ export function getToken(): string | null {
 
 export function setToken(token: string) {
   localStorage.setItem(TOKEN_KEY, token);
+  localStorage.removeItem(GUEST_KEY);
   window.dispatchEvent(new Event(EVENT));
 }
 
 export function clearToken() {
   try {
     localStorage.removeItem(TOKEN_KEY);
+  } catch {}
+  window.dispatchEvent(new Event(EVENT));
+}
+
+/** Mode tamu: dipilih user lewat tombol "Lanjutkan sebagai tamu". */
+export function isGuest(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return localStorage.getItem(GUEST_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function continueAsGuest() {
+  localStorage.setItem(GUEST_KEY, "1");
+  window.dispatchEvent(new Event(EVENT));
+}
+
+export function leaveGuest() {
+  try {
+    localStorage.removeItem(GUEST_KEY);
   } catch {}
   window.dispatchEvent(new Event(EVENT));
 }

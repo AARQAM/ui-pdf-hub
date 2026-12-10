@@ -16,6 +16,14 @@ def client():
         yield c
 
 
+@pytest.fixture(autouse=True)
+def _reset_guest_limit():
+    """Setiap test mulai dengan hitungan batas tamu yang bersih."""
+    from app.utils.ratelimit import guest_limiter
+
+    guest_limiter.reset()
+
+
 def make_pdf(pages: int = 3, text: str = "Halaman") -> bytes:
     doc = pymupdf.open()
     for i in range(pages):

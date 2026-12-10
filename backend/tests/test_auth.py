@@ -154,3 +154,26 @@ def test_tools_locked_when_auth_enabled(client, auth_on):
 
     # health tetap terbuka dan memberi tahu frontend bahwa login wajib
     assert client.get("/api/health").json()["auth_required"] is True
+
+
+def test_guest_rate_limit(client):
+    from app.utils.ratelimit import guest_limiter
+
+    old = settings.guest_rate_limit
+    set_setting("guest_rate_limit", 2)
+    guest_limiter.reset()
+    try:
+        files = {"file": ("a.pdf", make_pdf(1), "application/pdf")}
+        assert client.post("/api/rotate", files=files).status_code == 200
+        assert client.post("/api/rotate", files=files).status_code == 200
+        r = client.post("/api/rotate", files=files)
+        assert r.status_code == 429
+        assert "Batas pemakaian tamu" in r.json()["detail"]
+
+        # User yang login tidak kena batas tamu
+        token = create_token(sso.parse_cas_response(MAHASISWA_XML).to_dict())
+        r = client.post("/api/rotate", files=files, headers={"Authorization": f"Bearer {token}"})
+        assert r.status_code == 200
+    finally:
+        set_setting("guest_rate_limit", old)
+        guest_limiter.reset()

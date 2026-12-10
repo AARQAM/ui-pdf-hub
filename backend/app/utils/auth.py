@@ -15,10 +15,11 @@ from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
 import jwt
-from fastapi import Depends, Header
+from fastapi import Depends, Header, Request
 
 from app.config import settings
 from app.utils.errors import PDFHubError
+from app.utils.ratelimit import guest_limiter
 
 ALGORITHM = "HS256"
 
@@ -58,15 +59,36 @@ async def current_user(authorization: Annotated[str | None, Header()] = None) ->
     return decode_token(token)
 
 
-async def require_user_if_enabled(authorization: Annotated[str | None, Header()] = None) -> dict | None:
+async def require_user_if_enabled(
+    request: Request, authorization: Annotated[str | None, Header()] = None
+) -> dict | None:
     """Dipasang di semua router alat PDF.
 
-    Kalau AUTH_REQUIRED=false (default saat development), semua orang boleh
-    memakai alat. Kalau true, hanya user dengan token valid.
+    - AUTH_REQUIRED=true  : hanya user dengan token valid (login SSO UI).
+    - AUTH_REQUIRED=false : semua orang boleh, termasuk tamu. Tamu (tanpa token)
+      dibatasi GUEST_RATE_LIMIT proses per jam per alamat IP.
     """
-    if not settings.auth_required:
-        return None
-    return await current_user(authorization)
+    if settings.auth_required:
+        return await current_user(authorization)
+
+    token = _token_from_header(authorization)
+    if token:
+        try:
+            return decode_token(token)  # user login tidak kena batas tamu
+        except PDFHubError:
+            pass  # token kedaluwarsa: perlakukan sebagai tamu
+
+    if settings.guest_rate_limit > 0:
+        ip = request.client.host if request.client else "unknown"
+        allowed, retry_after = guest_limiter.hit(ip, settings.guest_rate_limit)
+        if not allowed:
+            minutes = max(1, retry_after // 60)
+            raise PDFHubError(
+                f"Batas pemakaian tamu tercapai ({settings.guest_rate_limit} proses per jam). "
+                f"Coba lagi dalam {minutes} menit, atau masuk dengan SSO UI.",
+                status_code=429,
+            )
+    return None
 
 
 RequireUser = Depends(require_user_if_enabled)

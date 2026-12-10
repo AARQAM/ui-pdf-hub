@@ -5,6 +5,7 @@ import { ApiError, callTool, downloadBlob, formatBytes, type FileResult, type Fo
 import type { Tool } from "@/lib/tools";
 import { CompareResult, type CompareData } from "./CompareResult";
 import { Dropzone } from "./Dropzone";
+import { ResultPreview } from "./ResultPreview";
 import { initialValues, isVisible, OptionFields, type Values } from "./OptionFields";
 
 type Phase =
@@ -100,8 +101,8 @@ export function ToolWorkspace({ tool }: { tool: Tool }) {
       if (result.kind === "json") {
         setPhase({ name: "done-compare", data: result.data as CompareData });
       } else {
+        // Tidak langsung diunduh: user melihat preview dulu, lalu menekan "Unduh".
         setPhase({ name: "done-file", result });
-        downloadBlob(result.blob, result.filename);
       }
     } catch (e) {
       const message = e instanceof ApiError ? e.message : "Terjadi kesalahan yang tidak terduga.";
@@ -124,39 +125,50 @@ export function ToolWorkspace({ tool }: { tool: Tool }) {
     const saved = result.headers["x-saved-percent"];
     const original = result.headers["x-original-size"];
     return (
-      <div className="rounded-2xl border border-border bg-surface p-8 text-center">
-        <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-accent text-on-accent">
-          <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="m5 12 5 5L20 7" />
-          </svg>
-        </span>
-        <h2 className="mt-5 text-2xl font-bold">Selesai!</h2>
-        <p className="mt-2 break-all text-muted">
-          {result.filename} · {formatBytes(result.blob.size)}
-        </p>
-        {saved !== undefined && original && (
-          <p className="mt-3 text-sm">
-            {Number(saved) > 0
-              ? `Ukuran berkurang ${saved}% (dari ${formatBytes(Number(original))}).`
-              : "File ini sudah optimal, ukurannya tidak bisa diperkecil lagi."}
-          </p>
-        )}
-        <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
-          <button
-            type="button"
-            onClick={() => downloadBlob(result.blob, result.filename)}
-            className="rounded-xl bg-accent px-6 py-3 font-semibold text-on-accent transition hover:bg-accent-strong"
-          >
-            Unduh lagi
-          </button>
-          <button
-            type="button"
-            onClick={reset}
-            className="rounded-xl border border-border px-6 py-3 font-semibold transition hover:bg-surface-2"
-          >
-            Proses file lain
-          </button>
+      <div className="space-y-6">
+        <div className="flex flex-col gap-5 rounded-2xl border border-border bg-surface p-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-4">
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-accent text-on-accent">
+              <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="m5 12 5 5L20 7" />
+              </svg>
+            </span>
+            <div className="min-w-0">
+              <h2 className="text-lg font-bold">Selesai! Cek hasilnya di bawah.</h2>
+              <p className="break-all text-sm text-muted">
+                {result.filename} · {formatBytes(result.blob.size)}
+              </p>
+              {saved !== undefined && original && (
+                <p className="mt-1 text-sm">
+                  {Number(saved) > 0
+                    ? `Ukuran berkurang ${saved}% (dari ${formatBytes(Number(original))}).`
+                    : "File ini sudah optimal, ukurannya tidak bisa diperkecil lagi."}
+                </p>
+              )}
+            </div>
+          </div>
+          <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
+            <button
+              type="button"
+              onClick={() => downloadBlob(result.blob, result.filename)}
+              className="rounded-xl bg-accent px-6 py-3 font-semibold text-on-accent transition hover:bg-accent-strong"
+            >
+              Unduh
+            </button>
+            <button
+              type="button"
+              onClick={reset}
+              className="rounded-xl border border-border px-6 py-3 font-semibold transition hover:bg-surface-2"
+            >
+              Proses file lain
+            </button>
+          </div>
         </div>
+
+        <section aria-label="Preview hasil">
+          <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted">Preview hasil</h3>
+          <ResultPreview blob={result.blob} filename={result.filename} />
+        </section>
       </div>
     );
   }
