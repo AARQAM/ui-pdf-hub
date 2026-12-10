@@ -1,0 +1,23 @@
+# Blueprint Render: Dashboard > New > Blueprint > pilih repo ini.
+# Render membaca file ini dan membuat web service Docker dari folder backend/.
+services:
+  - type: web
+    name: ui-pdf-hub-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    buildFilter:
+      paths:
+        - backend/**
+    healthCheckPath: /api/health
+    envVars:
+      - key: CORS_ORIGINS
+        value: https://ui-pdf-hub.vercel.app,http://localhost:3000,http://localhost:5173
+      - key: CORS_ORIGIN_REGEX
+        value: https://ui-pdf-hub-.*\.vercel\.app
+      - key: MAX_UPLOAD_MB
+        value: "25"
+      - key: HEAVY_CONCURRENCY
+        value: "1"
