@@ -27,6 +27,7 @@ Tambahkan Environment Variable `NEXT_PUBLIC_API_URL` = URL backend di Render (mi
 - `src/lib/tools.ts` — konfigurasi tiap alat: endpoint backend dan opsi form
 - `src/lib/api.ts` — pemanggil backend (upload dengan progress, download, pesan error)
 - `src/app/alat/[id]/page.tsx` — halaman alat
-- `src/components/tool/` — Dropzone, form opsi, status server, hasil bandingkan
+- `src/components/tool/` — Dropzone, form opsi, status server, hasil bandingkan, AuthGate (wajib login)
+- `src/lib/auth.ts`, `src/lib/useAuth.ts`, `src/components/UserMenu.tsx`, `src/app/auth/callback/` — login SSO UI (lihat `backend/docs/SSO.md`)
 - `src/components/` — Navbar, Hero, FeatureGrid, HowItWorks, Benefits, Footer, ThemeToggle
 - `src/app/globals.css` — token warna light/dark. Ganti aksen kuning di `--accent`.

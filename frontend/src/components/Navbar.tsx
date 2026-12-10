@@ -1,4 +1,5 @@
 import { ThemeToggle } from "./ThemeToggle";
+import { UserMenu } from "./UserMenu";
 
 export function Logo() {
   return (
@@ -34,12 +35,7 @@ export function Navbar() {
         </nav>
         <div className="flex items-center gap-3">
           <ThemeToggle />
-          <a
-            href="/#alat"
-            className="hidden rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition hover:bg-accent-strong sm:inline-block"
-          >
-            Mulai Sekarang
-          </a>
+          <UserMenu />
         </div>
       </div>
     </header>

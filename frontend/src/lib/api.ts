@@ -1,7 +1,10 @@
 // Lapisan penghubung ke backend FastAPI.
 // Semua halaman alat memanggil backend lewat fungsi di file ini saja.
 
-export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").replace(/\/+$/, "");
+import { clearToken, getToken } from "./auth";
+import { API_URL } from "./config";
+
+export { API_URL };
 
 export class ApiError extends Error {
   status: number;
@@ -68,6 +71,9 @@ export function callTool(
     const xhr = new XMLHttpRequest();
     xhr.open("POST", `${API_URL}${endpoint}`);
     xhr.responseType = "blob";
+    // Token login SSO UI (kalau ada) dikirim di setiap request alat
+    const token = getToken();
+    if (token) xhr.setRequestHeader("Authorization", `Bearer ${token}`);
 
     xhr.upload.onprogress = (e) => {
       if (e.lengthComputable && onUploadProgress) onUploadProgress(Math.round((e.loaded / e.total) * 100));
@@ -86,6 +92,7 @@ export function callTool(
           const body = JSON.parse(await blob.text());
           if (typeof body.detail === "string") message = body.detail;
         } catch {}
+        if (xhr.status === 401) clearToken(); // token habis/tidak valid -> minta login ulang
         reject(new ApiError(message, xhr.status));
         return;
       }
@@ -137,17 +144,35 @@ export function downloadBlob(blob: Blob, filename: string) {
  * Cek server hidup. Server gratis (Render) tidur setelah 15 menit,
  * jadi panggilan pertama bisa butuh sekitar 1 menit.
  */
-export async function checkHealth(timeoutMs = 90_000): Promise<boolean> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    const res = await fetch(`${API_URL}/api/health`, { signal: controller.signal, cache: "no-store" });
-    return res.ok;
-  } catch {
-    return false;
-  } finally {
-    clearTimeout(timer);
+export type Health = { status: string; auth_required: boolean };
+
+let healthPromise: Promise<Health | null> | null = null;
+
+/** Hasilnya disimpan, jadi beberapa komponen bisa memanggilnya tanpa request berulang. */
+export function fetchHealth(timeoutMs = 90_000): Promise<Health | null> {
+  if (!healthPromise) {
+    healthPromise = (async () => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(`${API_URL}/api/health`, { signal: controller.signal, cache: "no-store" });
+        return res.ok ? ((await res.json()) as Health) : null;
+      } catch {
+        return null;
+      } finally {
+        clearTimeout(timer);
+      }
+    })();
+    // Kalau gagal, izinkan dicoba lagi nanti
+    healthPromise.then((h) => {
+      if (!h) healthPromise = null;
+    });
   }
+  return healthPromise;
+}
+
+export async function checkHealth(timeoutMs = 90_000): Promise<boolean> {
+  return (await fetchHealth(timeoutMs)) !== null;
 }
 
 export function formatBytes(bytes: number): string {

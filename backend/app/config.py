@@ -6,6 +6,7 @@ diisi lewat menu "Environment Variables".
 """
 
 import os
+import secrets
 import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -48,6 +49,22 @@ class Settings:
 
     # Bahasa OCR (kode bahasa Tesseract). ind = Indonesia, eng = Inggris.
     ocr_languages: str = os.getenv("OCR_LANGUAGES", "ind+eng")
+
+    # ---------- Login SSO UI ----------
+    # true = semua alat PDF hanya bisa dipakai setelah login SSO UI
+    auth_required: bool = os.getenv("AUTH_REQUIRED", "false").lower() in {"1", "true", "yes"}
+    # Server CAS milik UI
+    sso_cas_url: str = os.getenv("SSO_CAS_URL", "https://sso.ui.ac.id/cas2").rstrip("/")
+    # Peran yang boleh login, dipisah koma. "mahasiswa" saja = khusus mahasiswa.
+    sso_allowed_roles: list[str] = field(default_factory=lambda: _list_from_env("SSO_ALLOWED_ROLES", "mahasiswa"))
+    # URL publik backend ini (dipakai sebagai "service" CAS). Kosong = otomatis dari request.
+    public_api_url: str | None = (os.getenv("PUBLIC_API_URL") or "").rstrip("/") or None
+    # URL frontend tujuan setelah login berhasil
+    frontend_url: str = os.getenv("FRONTEND_URL", "http://localhost:3000").rstrip("/")
+    # Kunci rahasia untuk menandatangani token login (JWT). WAJIB diisi di server.
+    jwt_secret: str = os.getenv("JWT_SECRET") or secrets.token_urlsafe(32)
+    jwt_secret_from_env: bool = bool(os.getenv("JWT_SECRET"))
+    token_hours: int = int(os.getenv("TOKEN_HOURS", "12"))
 
     @property
     def max_upload_bytes(self) -> int:

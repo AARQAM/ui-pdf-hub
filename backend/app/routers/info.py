@@ -8,6 +8,7 @@ from starlette.concurrency import run_in_threadpool
 
 from app.config import settings
 from app.services.common import LOCKED_MESSAGE
+from app.utils.auth import RequireUser
 from app.utils.files import PDF_EXTENSIONS, Workspace, save_upload
 from app.utils.runner import find_tool
 
@@ -63,7 +64,7 @@ async def health():
         "ghostscript": bool(find_tool("gs", "gswin64c")),
         "qpdf": bool(find_tool("qpdf")),
     }
-    return {"status": "ok", "version": settings.version, "tools": tools}
+    return {"status": "ok", "version": settings.version, "auth_required": settings.auth_required, "tools": tools}
 
 
 @router.get("/features", summary="Daftar fitur untuk ditampilkan di frontend")
@@ -88,7 +89,9 @@ def _pdf_info(path) -> dict:
         doc.close()
 
 
-@router.post("/info", summary="Info PDF: jumlah halaman, terkunci atau tidak, ada teks atau tidak")
+@router.post(
+    "/info", dependencies=[RequireUser], summary="Info PDF: jumlah halaman, terkunci atau tidak, ada teks atau tidak"
+)
 async def info(file: Annotated[UploadFile, File()]):
     ws = Workspace()
     try:

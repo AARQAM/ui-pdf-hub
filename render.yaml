@@ -21,3 +21,14 @@ services:
         value: "25"
       - key: HEAVY_CONCURRENCY
         value: "1"
+      # Login SSO UI
+      - key: AUTH_REQUIRED
+        value: "true"
+      - key: SSO_ALLOWED_ROLES
+        value: mahasiswa
+      - key: FRONTEND_URL
+        value: https://ui-pdf-hub.vercel.app
+      - key: PUBLIC_API_URL
+        value: https://ui-pdf-hub-api.onrender.com
+      - key: JWT_SECRET
+        generateValue: true

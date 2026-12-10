@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { FeatureIcon } from "@/components/FeatureIcon";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
+import { AuthGate } from "@/components/tool/AuthGate";
 import { ServerStatus } from "@/components/tool/ServerStatus";
 import { ToolWorkspace } from "@/components/tool/ToolWorkspace";
 import { categories } from "@/lib/features";
@@ -52,7 +53,9 @@ export default async function ToolPage({ params }: Params) {
           </div>
         </div>
         <ServerStatus />
-        <ToolWorkspace tool={tool} />
+        <AuthGate>
+          <ToolWorkspace tool={tool} />
+        </AuthGate>
       </main>
       <Footer />
     </>

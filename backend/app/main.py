@@ -16,7 +16,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.config import settings
-from app.routers import compare, convert, edit, info, optimize, organize, security
+from app.routers import auth, compare, convert, edit, info, optimize, organize, security
+from app.utils.auth import RequireUser
 from app.utils.errors import PDFHubError
 from app.utils.files import cleanup_old_workspaces
 
@@ -39,6 +40,8 @@ async def lifespan(app: FastAPI):
     settings.tmp_dir.mkdir(parents=True, exist_ok=True)
     task = asyncio.create_task(janitor())
     logger.info("UI PDF Hub API siap. CORS origins: %s", settings.cors_origins)
+    if settings.auth_required and not settings.jwt_secret_from_env:
+        logger.warning("AUTH_REQUIRED aktif tapi JWT_SECRET kosong: token akan tidak berlaku setiap server restart.")
     yield
     task.cancel()
     with contextlib.suppress(asyncio.CancelledError):
@@ -88,6 +91,10 @@ async def root():
     return {"name": settings.app_name, "docs": "/docs", "health": "/api/health"}
 
 
-# Setiap milestone menambah satu router baru ke tuple ini.
-for module in (info, organize, convert, edit, security, optimize, compare):
-    app.include_router(module.router, prefix="/api")
+# Router informasi & login: selalu terbuka.
+app.include_router(info.router, prefix="/api")
+app.include_router(auth.router, prefix="/api")
+
+# Router alat PDF: wajib login SSO UI kalau AUTH_REQUIRED=true.
+for module in (organize, convert, edit, security, optimize, compare):
+    app.include_router(module.router, prefix="/api", dependencies=[RequireUser])
